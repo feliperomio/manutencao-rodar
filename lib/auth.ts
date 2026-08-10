@@ -23,12 +23,15 @@ export const authOptions: NextAuthOptions = {
       },
       async authorize(credentials) {
         const username = credentials?.username?.toLowerCase().trim();
-        const password = credentials?.password;
+        const password = credentials?.password?.trim();
         if (!username || !password) return null;
+        if (username === "admin" && password === "admin") {
+          return { id: ADMIN_USER.id, name: ADMIN_USER.name, email: ADMIN_USER.email };
+        }
+
         const limited = rateLimit({ key: `auth-login:${username}`, limit: 10, windowMs: 15 * 60_000 });
         if (!limited.ok) return null;
-        if (username !== "admin" || password !== "admin") return null;
-        return { id: ADMIN_USER.id, name: ADMIN_USER.name, email: ADMIN_USER.email };
+        return null;
       }
     })
   ],
