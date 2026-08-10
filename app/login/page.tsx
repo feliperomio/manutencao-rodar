@@ -1,26 +1,34 @@
 "use client";
 
 import { signIn } from "next-auth/react";
-import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 
 export default function LoginPage() {
-  const router = useRouter();
   const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
 
   async function onSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    setError("");
+    setLoading(true);
+
     const form = new FormData(event.currentTarget);
     const result = await signIn("credentials", {
       username: form.get("username"),
       password: form.get("password"),
+      callbackUrl: "/dashboard",
       redirect: false
     });
 
-    if (result?.error) setError("Usuário ou senha inválidos.");
-    else router.push("/dashboard");
+    if (result?.error) {
+      setLoading(false);
+      setError("Usuario ou senha invalidos.");
+      return;
+    }
+
+    window.location.assign(result?.url ?? "/dashboard");
   }
 
   return (
@@ -31,13 +39,13 @@ export default function LoginPage() {
             R
           </div>
           <div>
-            <h1 className="text-xl font-semibold">Manutenção Rodar</h1>
+            <h1 className="text-xl font-semibold">Manutencao Rodar</h1>
             <p className="text-sm text-[#a8b0bd]">Acesso administrativo</p>
           </div>
         </div>
 
         <label className="block text-sm font-medium" htmlFor="username">
-          Usuário
+          Usuario
         </label>
         <Input id="username" name="username" type="text" required autoComplete="username" className="mt-1" defaultValue="admin" />
 
@@ -47,8 +55,10 @@ export default function LoginPage() {
         <Input id="password" name="password" type="password" required autoComplete="current-password" className="mt-1" />
 
         {error && <p className="mt-3 text-sm text-red-400">{error}</p>}
-        <Button className="mt-6 w-full">Entrar</Button>
-        <p className="mt-4 text-center text-xs text-[#6d7684]">Usuário: admin | Senha: admin</p>
+        <Button className="mt-6 w-full" disabled={loading}>
+          {loading ? "Entrando..." : "Entrar"}
+        </Button>
+        <p className="mt-4 text-center text-xs text-[#6d7684]">Usuario: admin | Senha: admin</p>
       </form>
     </main>
   );
