@@ -1,6 +1,6 @@
 # Manutenção Rodar
 
-Versão de manutenção do Sistema Rodar, sem módulo de pagamentos/cobrança.
+Versão de manutenção do Sistema Rodar, que consiste em um sistema de gestão de manutenção de veículos da empresa.
 
 ## Login
 
