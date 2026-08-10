@@ -1,5 +1,6 @@
 import { getServerSession } from "next-auth";
 import { redirect } from "next/navigation";
+import { cache } from "react";
 import { Role } from "@prisma/client";
 import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
@@ -12,7 +13,7 @@ async function ensureMaintenanceCompany() {
   });
 }
 
-export async function getTenantContext() {
+export const getTenantContext = cache(async function getTenantContext() {
   const session = await getServerSession(authOptions);
   if (!session?.user?.id || !session.user.companyId) redirect("/login");
   const company = await ensureMaintenanceCompany();
@@ -22,7 +23,7 @@ export async function getTenantContext() {
     role: "OWNER" as Role,
     company
   };
-}
+});
 
 export async function requireApiTenant() {
   const session = await getServerSession(authOptions);
